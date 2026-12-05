@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>LYNX.id Cafe — Pesan Dari Meja</title>
+    <link rel="stylesheet" href="/customer-ordering/styles.css">
+</head>
+<body>
+    <div id="app" class="app-shell">
+        <header class="topbar">
+            <div class="brand-wrap">
+                <div class="brand-logo">LYNX.id</div>
+                <div>
+                    <h1 id="cafe-name" class="cafe-title">Memuat Menu...</h1>
+                    <p id="cafe-tagline" class="cafe-sub">Pesan langsung dari meja Anda</p>
+                </div>
+            </div>
+            <div id="table-pill" class="table-pill hidden">
+                <span class="dot"></span>
+                <span id="table-label">Meja --</span>
+            </div>
+        </header>
+
+        <main id="loading-view" class="state-card">
+            <div class="spinner"></div>
+            <p>Mengidentifikasi meja dan memuat daftar menu...</p>
+        </main>
+
+        <main id="error-view" class="state-card hidden">
+            <h2>QR Meja Tidak Valid</h2>
+            <p id="error-message">Silakan pindai ulang QR Code yang tersedia di meja Anda.</p>
+        </main>
+
+        <main id="menu-view" class="hidden">
+            <div class="search-section">
+                <input id="search-input" type="search" class="search-input" placeholder="Cari kopi, matcha, roti bakar...">
+            </div>
+
+            <div id="category-tabs" class="category-tabs"></div>
+
+            <div id="product-grid" class="product-grid"></div>
+        </main>
+
+        <main id="tracking-view" class="hidden">
+            <section class="tracking-card">
+                <div class="tracking-head">
+                    <div>
+                        <span class="badge-muted">Transaksi Independen</span>
+                        <h2 id="track-order-number">ORD-XXXX</h2>
+                        <p id="track-trx-number" class="muted">TRX-XXXX • Meja --</p>
+                    </div>
+                    <span id="track-pay-badge" class="status-badge pending">MENUNGGU BAYAR</span>
+                </div>
+
+                <div id="qris-box" class="qris-box hidden">
+                    <p class="qris-title">Scan QRIS untuk Membayar</p>
+                    <p id="qris-amount" class="qris-amount">Rp0</p>
+                    <img id="qris-img" class="qris-img" alt="QRIS Pembayaran">
+                    <p class="muted small">QRIS terverifikasi otomatis oleh server Midtrans.</p>
+                    <button id="sandbox-pay-btn" class="btn-secondary hidden" type="button">
+                        Simulasi Bayar QRIS (Sandbox)
+                    </button>
+                </div>
+
+                <div class="stepper">
+                    <div class="step" data-step="new">1. Pesanan Masuk</div>
+                    <div class="step" data-step="accepted">2. Diterima</div>
+                    <div class="step" data-step="processing">3. Sedang Dibuat</div>
+                    <div class="step" data-step="ready">4. Siap Disajikan</div>
+                    <div class="step" data-step="completed">5. Selesai</div>
+                </div>
+
+                <div id="track-items" class="track-items"></div>
+
+                <button id="new-order-btn" class="btn-primary full" type="button">
+                    Pesan Lagi (Buat Transaksi Baru)
+                </button>
+            </section>
+        </main>
+
+        <!-- Sticky Bottom Cart Bar -->
+        <div id="cart-bar" class="cart-bar hidden">
+            <div>
+                <div id="cart-bar-count" class="cart-count">0 Item</div>
+                <div id="cart-bar-total" class="cart-total">Rp0</div>
+            </div>
+            <button id="open-cart-btn" class="btn-primary" type="button">Lihat Keranjang</button>
+        </div>
+
+        <!-- Product Detail Sheet -->
+        <div id="product-modal" class="modal-backdrop hidden">
+            <div class="modal-sheet">
+                <div class="modal-header">
+                    <h3 id="modal-prod-name">Produk</h3>
+                    <button id="close-prod-modal" class="icon-btn" type="button">&times;</button>
+                </div>
+                <p id="modal-prod-desc" class="muted"></p>
+                <div id="modal-variants-wrap" class="modal-section hidden">
+                    <label class="section-label">Pilih Varian</label>
+                    <div id="modal-variants" class="chip-group"></div>
+                </div>
+                <div id="modal-addons-wrap" class="modal-section hidden"></div>
+                <div class="modal-section">
+                    <label class="section-label" for="modal-item-notes">Catatan Khusus</label>
+                    <input id="modal-item-notes" type="text" class="text-input" placeholder="Contoh: Es sedikit, less sugar">
+                </div>
+                <div class="modal-footer">
+                    <div class="qty-stepper">
+                        <button id="modal-qty-dec" type="button">-</button>
+                        <span id="modal-qty-val">1</span>
+                        <button id="modal-qty-inc" type="button">+</button>
+                    </div>
+                    <button id="modal-add-btn" class="btn-primary flex-1" type="button">Tambah</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cart & Checkout Sheet -->
+        <div id="cart-modal" class="modal-backdrop hidden">
+            <div class="modal-sheet">
+                <div class="modal-header">
+                    <h3>Keranjang Anda</h3>
+                    <button id="close-cart-modal" class="icon-btn" type="button">&times;</button>
+                </div>
+                <div id="cart-items-list" class="cart-items-list"></div>
+                <div class="modal-section">
+                    <label class="section-label" for="customer-name-input">Nama Pemesan (Opsional)</label>
+                    <input id="customer-name-input" type="text" class="text-input" placeholder="Misal: Andi">
+                </div>
+                <div class="modal-section">
+                    <label class="section-label" for="order-notes-input">Catatan Pesanan</label>
+                    <input id="order-notes-input" type="text" class="text-input" placeholder="Contoh: Antar bersamaan">
+                </div>
+                <div class="totals-box">
+                    <div class="row"><span>Subtotal</span><span id="cart-subtotal">Rp0</span></div>
+                    <div class="row"><span id="cart-tax-label">Pajak</span><span id="cart-tax">Rp0</span></div>
+                    <div class="row total"><span>Total Bayar (QRIS)</span><span id="cart-grand-total">Rp0</span></div>
+                </div>
+                <button id="confirm-checkout-btn" class="btn-primary full" type="button">
+                    Konfirmasi &amp; Bayar QRIS
+                </button>
+            </div>
+        </div>
+    </div>
+    <script src="/customer-ordering/app.js"></script>
+</body>
+</html>
